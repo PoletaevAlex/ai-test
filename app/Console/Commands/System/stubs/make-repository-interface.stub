@@ -1,0 +1,15 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Repositories\DummyNamespace;
+
+use App\Dto\BaseSearchDto;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
+
+interface DummyClassRepositoryInterface
+{
+    public function search(BaseSearchDto $request): LengthAwarePaginator;
+
+    public function datatableBuilder(): Builder;
+}

@@ -1,0 +1,57 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Services\DummyNamespace;
+
+use App\Dto\DummyNamespace\DummyClassDto;
+use App\Dto\ReferenceBooks\AddressTypes\DummyClassTableDto;
+use App\Models\DummyNamespace\DummyClass;
+use App\Repositories\DummyNamespace\DummyClassRepositoryInterface;
+use Illuminate\Validation\ValidationException;
+use Yajra\DataTables\EloquentDataTable;
+use Yajra\DataTables\Facades\DataTables;
+use Illuminate\Database\Eloquent\Builder;
+
+class DummyClassService
+{
+    public function __construct(
+        protected DummyClassInterface $repository
+    )
+    {}
+
+    public function store(DummyClassDto $dto)
+    {
+        DummyClass::create($dto->toArray());
+    }
+
+    public function update(DummyClass $DummyModel, DummyClassDto $dto)
+    {
+        $DummyModel->update($dto->toArray());
+    }
+
+    public function destroy(DummyClass $DummyModel)
+    {
+        if ($DummyModel->checkRelations()) {
+            throw ValidationException::withMessages(['relation_exists' => __('message.destroy_element')]);
+        }
+        $DummyModel->delete();
+    }
+
+    public function datatable(DummyClassTableDto $request): EloquentDataTable
+    {
+        return DataTables::eloquent($this->repository->datatableBuilder())
+            ->setTransformer(function (DummyClass $model) {
+                return $model->toArray();
+            })
+            ->filter(function (Builder $query) use ($request) {
+                $this->applyFilters($query, $request);
+            });
+    }
+
+    private function applyFilters(Builder $query, DummyClassTableDto $request): void
+    {
+        if ($request->search !== null) {
+            $query->where(function (Builder $query) use ($request) {});
+        }
+    }
+}

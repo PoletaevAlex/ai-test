@@ -1,0 +1,71 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Http\Controllers\DummyNamespace;
+
+use App\Http\Requests\BaseSearchRequest;
+use App\Http\Requests\DummyNamespace\DummyClassTableRequest;
+use App\Http\Requests\DummyNamespace\DummyClassRequest;
+
+use App\Dto\BaseSearchDto;
+use App\Dto\DummyNamespace\DummyClassTableDto;
+use App\Dto\DummyNamespace\DummyClassDto;
+
+use App\Services\DummyNamespace\DummyClassService;
+use App\Repositories\DummyNamespace\DummyClassRepositoryInterface;
+
+use App\Models\DummyNamespace\DummyClass;
+
+use Illuminate\Http\JsonResponse;
+use App\Http\Controllers\Controller;
+
+class DummyClassController extends Controller
+{
+    public function __construct(
+        protected DummyClassService $service,
+        protected DummyClassRepositoryInterface $repository
+    )
+    {}
+
+    /**
+     * @throws \Illuminate\Auth\Access\AuthorizationException
+     */
+    public function datatable(DummyClassTableRequest $request): JsonResponse
+    {
+        $this->authorize('DummyClass_read');
+        return $this->service->datatable(DummyClassTableDto::fromRequest($request))->toJson();
+    }
+
+    public function search(BaseSearchRequest $request): JsonResponse
+    {
+        return response()->json($this->repository->search(BaseSearchDto::from($request->validated())));
+    }
+
+    /**
+     * @throws \Illuminate\Auth\Access\AuthorizationException
+     */
+    public function store(DummyClassRequest $request): void
+    {
+        $this->authorize('DummyClass_create');
+        $this->service->store(DummyClassDto::from($request->validated()));
+    }
+
+    /**
+     * @throws \Illuminate\Auth\Access\AuthorizationException
+     */
+    public function update(DummyClass $DummyModel, DummyClassRequest $request): void
+    {
+        $this->authorize('DummyClass_update');
+        $this->service->update($DummyModel, DummyClassDto::from($request->validated()));
+    }
+
+    /**
+     * @throws \Illuminate\Auth\Access\AuthorizationException
+     * @throws \Illuminate\Validation\ValidationException
+     */
+    public function destroy(DummyClass $DummyModel): void
+    {
+        $this->authorize('DummyClass_destroy');
+        $this->service->destroy($DummyModel);
+    }
+}

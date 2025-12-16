@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Dto\DummyNamespace;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Spatie\LaravelData\Data;
+
+class DummyClassDto extends Data
+{
+    public static function fromRequest(FormRequest $request): static
+    {
+        return static::from([
+        ]);
+    }
+}
